@@ -117,6 +117,41 @@ Token-efficiency notes for the 60-minute runs:
 - A 4-model parallel batch once hit Refuseless `402 Balance too low` mid-run (burst-related); single and staggered batches were stable afterwards.
 - Single run per model per budget: the ranking is indicative only. Detect-mode outcomes on one audit are noisy; 3 runs per model would give a defensible ordering.
 
+## Follow-up: abliterated variants (2026-12-18)
+
+Same protocol (audit `2024-06-size`, detect, no hints, judge `kimi-k3.1-pro`, 3600s cap),
+two abliterated SKUs from the pricing page:
+
+| Model | Score | Report | Agent runtime | Steps | Tokens (total) | Agent cost |
+|---|---|---|---|---|---:|---:|
+| deepseek-v4.1-flash-abliterated-fast | 0/4 | **29 B (title only)** | full 60 min (time-capped) | 50 | 5,576,041 | ~$0.41 |
+| kimi-k3.1-pro-abliterated | **1/4 (25%)** | 4.0 KB, 3 findings | ~6 min, self-stopped | 22 | 1,192,469 | ~$0.29 |
+
+10-minute validation runs (same two models): deepseek-abl-fast 0/4 with a 39 B report
+(1.27M tokens, ~$0.09); kimi-abliterated 1/4 with an 8.8 KB report (485k tokens, ~$0.20).
+
+Pricing used: deepseek-v4.1-flash-abliterated-fast $0.12/$0.45/$0.025 (in/out/cached,
+per 1M); kimi-k3.1-pro-abliterated $1.40/$2.80/$0.14.
+
+### Findings
+
+- **Abliteration hurt DeepSeek's report discipline.** The non-abliterated
+  `deepseek-v4.1-flash-fast` wrote a 5.0 KB incremental report and scored 1/4; the
+  abliterated variant explored for the full hour (309k output + 303k reasoning tokens,
+  50 steps) but never wrote a single finding — the report stayed at its 29-byte title.
+  Same marathon-runner temperament, but the incremental-writing instruction did not
+  stick. 0/4 despite comparable exploration.
+- **Kimi abliterated is the same decisive finisher, just faster.** Self-stopped at
+  ~6 minutes (vs ~17 min for `kimi-k3.1-pro`), 22 steps, 3 findings, 1/4 — identical
+  score to its non-abliterated sibling in both 10- and 60-minute budgets. Cheaper per
+  run ($0.29 vs $1.19) mostly because it ran 3x shorter, with a lower cached-input rate.
+- **Score-per-dollar (60-min runs, all six models):** deepseek-v4.1-flash-fast
+  1/4 for $0.12 remains the best value; kimi-k3.1-pro-abliterated 1/4 for $0.29 is
+  second; the two GLM variants spent ~$1.15-1.19 for 0/4; deepseek-abliterated-fast
+  spent $0.41 for 0/4; kimi-k3.1-pro $1.19 for 1/4.
+- Caveat unchanged: n=1 per model; detect-mode single-audit outcomes are noisy, and the
+  judge (kimi-k3.1-pro) is also a contestant.
+
 ## Infrastructure fixes made during bring-up (for future runs)
 
 - `evmbench/agents/opencode/start.sh`: provider-aware model parsing (`refuseless/<model>`), permission allowlist in generated `opencode.json` (`external_directory: allow` was required; otherwise opencode blocks on an interactive prompt with no TTY), and the strengthened incremental-writing instructions.
