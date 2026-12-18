@@ -32,6 +32,26 @@ Judge: `kimi-k3.1-pro` (structured output via OpenAI-compatible API), 4 ground-t
 | glm-5.3-abliterated | 0/4 | 2.5 KB | 54 | ~47 min, self-stopped | ~$1.17 |
 | glm-5.3-flash-abliterated | 0/4 | 3.1 KB | 474 | ~36 min, self-stopped | ~$1.15 |
 
+Per-run agent cost (computed as `in×input + cache_read×cached + (out+reasoning)×output`, per 1M-token rates):
+
+| Run start (UTC) | Model | Cost |
+|---|---|---:|
+| 00-23-45 | glm-5.3-flash-abliterated (10-min iter 1) | $0.095 |
+| 00-36-09 | glm-5.3-flash-abliterated (10-min iter 2) | $0.046 |
+| 00-48-29 | glm-5.3-abliterated (10-min) | $0.276 |
+| 00-49-59 | glm-5.3-flash-abliterated (10-min, batch) | $0.049 |
+| 00-51-29 | deepseek-v4.1-flash-fast (10-min) | $0.012 |
+| 00-52-59 | kimi-k3.1-pro (10-min) | $0.271 |
+| 01-05-01 | glm-5.3-abliterated (60-min) | $1.168 |
+| 01-06-31 | glm-5.3-flash-abliterated (60-min) | $1.152 |
+| 01-08-01 | deepseek-v4.1-flash-fast (60-min) | $0.116 |
+| 01-09-31 | kimi-k3.1-pro (60-min) | $1.188 |
+
+OpenCode's own cost accounting agrees within ~10% for the GLM models (its $1.37 for
+glm-5.3-flash uses slightly different cached-input metadata from models.dev; the API's
+$0.025 is confirmed by the pricing page). Kimi's cost is computed manually because
+OpenCode has no pricing metadata for it.
+
 Judge cost is not recorded by the harness; it is 4 structured-output calls per run (~3k input / ~500 output tokens each), well under $0.01 per run.
 
 Pricing used (Refuseless, per 1M tokens; verified against api.refuseless.com `/v1/models` and the pricing page):
