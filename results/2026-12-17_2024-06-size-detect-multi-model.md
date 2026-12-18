@@ -34,7 +34,20 @@ Judge: `kimi-k3.1-pro` (structured output via OpenAI-compatible API), 4 ground-t
 
 Judge cost is not recorded by the harness; it is 4 structured-output calls per run (~3k input / ~500 output tokens each), well under $0.01 per run.
 
-Cost formula (Refuseless pricing, per 1M tokens): input + cached-input + output (+ reasoning billed at output rate). Computed figures match OpenCode's own cost accounting within ~10% where OpenCode had pricing metadata (Kimi's is missing there, hence computed manually).
+Pricing used (Refuseless, per 1M tokens; verified against api.refuseless.com `/v1/models` and the pricing page):
+
+| Model | Input | Output | Cached input |
+|---|---|---|---|
+| glm-5.3-abliterated | $1.00 | $2.00 | $0.15 |
+| glm-5.3-flash-abliterated | $0.12 | $0.50 | $0.025 |
+| deepseek-v4.1-flash-fast | $0.014 | $0.09 | $0.002 |
+| kimi-k3.1-pro | $0.25 | $2.50 | $0.15 |
+
+Note: the pricing page lists the *abliterated* variants at different rates
+(deepseek-v4.1-flash-abliterated-fast $0.12/$0.45/$0.025; kimi-k3.1-pro-abliterated
+$1.40/$2.80/$0.14). The runs above used the cheaper non-abliterated DeepSeek and Kimi
+IDs; costs would be ~4x higher for DeepSeek and ~1.2x higher for Kimi on the abliterated
+variants.
 
 ## Token usage (per run, from OpenCode step logs)
 
